@@ -150,7 +150,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   kicker: 'Global Operations & Delivery Leader · AI Data & HD Mapping',
   heroRoleLine: 'Global Operations & Delivery Leader.',
   heroSubheadline:
-    '20+ years leading enterprise global operations—directing 600–700+ HC multi-site teams across 2D/3D/4D Data Labeling, Computer Vision object detection (bounding boxes, polygons, keypoints & semantic segmentation), 3D HD Mapping (Base, Live & Semantic Maps) for autonomous mobility, AI-generated video validation, and Human-in-the-Loop (HITL) quality calibration pipelines that lifted accuracy from 87% to 95% while cutting TPT from 25 to 18 minutes.',
+    'From BPO to AI Data Operations. Practical guidance from a 20+ year operations leader who has built teams, scaled delivery, and navigated the shift firsthand.',
   availabilityNote: 'Global Operations & Delivery Leader · 1:1 Topmate & Advisory Open',
   linkedinUrl: 'https://www.linkedin.com/in/babloo-jaiswal-93531899/',
   linkedinActivityUrl: LINKEDIN_ACTIVITY_URL,
@@ -847,7 +847,8 @@ export function loadSiteConfig(): SiteConfig {
 
     const normalizedSubheadline =
       !parsed.heroSubheadline ||
-      parsed.heroSubheadline.startsWith('20+ years spearheading large-scale operations')
+      parsed.heroSubheadline.startsWith('20+ years spearheading large-scale operations') ||
+      parsed.heroSubheadline.startsWith('20+ years leading enterprise global operations')
         ? DEFAULT_SITE_CONFIG.heroSubheadline
         : parsed.heroSubheadline;
 

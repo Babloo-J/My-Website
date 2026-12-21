@@ -49,12 +49,30 @@ export function Hero({ config }: HeroProps) {
                 {config.heroSubheadline}
               </p>
 
-              {/* Quiet Unboxed Data Labeling Operational Scope Line */}
-              <div className="mt-5 border-t border-white/10 pt-4 text-xs leading-relaxed text-slate-400 sm:text-sm">
-                <span className="font-semibold text-slate-200">Core Data Labeling Practice:</span>{' '}
-                Multi-Sensor CV &amp; Video Annotation · Edge-Case Curation (Occlusions,
-                Construction Zones) · SOP &amp; QA Calibration · Power BI SLA Governance
-              </div>
+              {/* Quiet Unboxed Scale / Domain / Impact Highlights */}
+              <dl className="mt-5 max-w-[62ch] space-y-2.5 border-t border-white/10 pt-4 text-sm leading-relaxed text-slate-300">
+                <div>
+                  <dt className="inline font-semibold text-white">Scale:</dt>{' '}
+                  <dd className="inline text-slate-300">
+                    Led 600–700+ HC multi-site global operations teams.
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold text-white">Domain:</dt>{' '}
+                  <dd className="inline text-slate-300">
+                    2D/3D/4D data labeling, computer vision (bounding boxes, polygons, keypoints,
+                    semantic segmentation), 3D HD mapping (Base, Live &amp; Semantic Maps), and
+                    AI-generated video validation.
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold text-white">Impact:</dt>{' '}
+                  <dd className="inline text-slate-300">
+                    Built HITL quality calibration pipelines that raised accuracy from 87% to 95%
+                    and cut TPT from 25 to 18 minutes.
+                  </dd>
+                </div>
+              </dl>
 
               {/* Primary + Secondary CTA Row */}
               <div className="mt-8 flex flex-wrap items-center gap-4">

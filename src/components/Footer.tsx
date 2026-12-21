@@ -4,10 +4,22 @@ import { SiteConfig } from '../data/profileData';
 interface FooterProps {
   config: SiteConfig;
   onOpenCustomizer: () => void;
+  onOpenNewsletter: () => void;
+  onNavigateHome: (sectionId?: string) => void;
 }
 
-export function Footer({ config, onOpenCustomizer }: FooterProps) {
+export function Footer({
+  config,
+  onOpenCustomizer,
+  onOpenNewsletter,
+  onNavigateHome,
+}: FooterProps) {
   const year = new Date().getFullYear();
+
+  const jumpTo = (sectionId: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    onNavigateHome(sectionId);
+  };
 
   return (
     <footer className="border-t border-white/10 bg-[#050505] py-14 text-slate-400">
@@ -17,6 +29,7 @@ export function Footer({ config, onOpenCustomizer }: FooterProps) {
           <div className="md:col-span-5">
             <a
               href="#top"
+              onClick={jumpTo('top')}
               className="font-display text-2xl font-bold tracking-tight text-white"
             >
               {config.firstName}
@@ -33,33 +46,45 @@ export function Footer({ config, onOpenCustomizer }: FooterProps) {
             <h3 className="font-display text-sm font-semibold text-white">Explore</h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
-                <a href="#about" className="transition-colors hover:text-white">
+                <a href="#about" onClick={jumpTo('about')} className="transition-colors hover:text-white">
                   About
                 </a>
               </li>
               <li>
-                <a href="#qualification" className="transition-colors hover:text-white">
+                <a href="#qualification" onClick={jumpTo('qualification')} className="transition-colors hover:text-white">
                   Education &amp; Certifications
                 </a>
               </li>
               <li>
-                <a href="#experience" className="transition-colors hover:text-white">
+                <a href="#experience" onClick={jumpTo('experience')} className="transition-colors hover:text-white">
                   Experience
                 </a>
               </li>
               <li>
-                <a href="#consulting" className="transition-colors hover:text-white">
+                <a href="#consulting" onClick={jumpTo('consulting')} className="transition-colors hover:text-white">
                   Data Labeling Consulting
                 </a>
               </li>
               <li>
-                <a href="#services" className="transition-colors hover:text-white">
+                <a href="#services" onClick={jumpTo('services')} className="transition-colors hover:text-white">
                   Topmate 1:1 Services
                 </a>
               </li>
               <li>
-                <a href="#blog" className="transition-colors hover:text-white">
+                <a href="#blog" onClick={jumpTo('blog')} className="transition-colors hover:text-white">
                   LinkedIn Blog &amp; Posts
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#/newsletter"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenNewsletter();
+                  }}
+                  className="font-medium text-red-400 transition-colors hover:text-red-300"
+                >
+                  Human In The Loop Newsletter
                 </a>
               </li>
             </ul>

@@ -100,7 +100,11 @@ export function BlogPostModal({
             rel="noopener noreferrer"
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white whitespace-nowrap transition-colors hover:bg-red-500"
           >
-            <span>Open LinkedIn Activity Feed</span>
+            <span>
+              {post.linkedinPostUrl?.includes('/pulse/')
+                ? 'Read Full Article on LinkedIn'
+                : 'Open LinkedIn Activity Feed'}
+            </span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>

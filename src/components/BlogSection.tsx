@@ -6,6 +6,7 @@ interface BlogSectionProps {
   posts: LinkedInBlogPost[];
   linkedinActivityUrl: string;
   onSelectPost: (post: LinkedInBlogPost) => void;
+  onOpenNewsletter: () => void;
 }
 
 type BlogFilter = 'All Posts' | BlogCategory;
@@ -21,6 +22,7 @@ export function BlogSection({
   posts,
   linkedinActivityUrl,
   onSelectPost,
+  onOpenNewsletter,
 }: BlogSectionProps) {
   const [activeFilter, setActiveFilter] = useState<BlogFilter>('All Posts');
 
@@ -51,15 +53,29 @@ export function BlogSection({
             </p>
           </div>
 
-          <a
-            href={linkedinActivityUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-red-400 whitespace-nowrap shrink-0 transition-colors hover:text-red-300"
-          >
-            <span>View All LinkedIn Posts</span>
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </a>
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <a
+              href="#/newsletter"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenNewsletter();
+              }}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-red-500"
+            >
+              <span>Human In The Loop (10 Articles)</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+
+            <a
+              href={linkedinActivityUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-red-400 whitespace-nowrap shrink-0 transition-colors hover:text-red-300"
+            >
+              <span>View All LinkedIn Posts</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
         </div>
 
         {/* Functional Category Filter Tabs */}
