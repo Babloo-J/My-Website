@@ -21,7 +21,7 @@
     "express": "^4.21.2",
     "dotenv": "^17.2.3",
     "motion": "^12.23.24",
-    "nodemailer": "^6.9.16"
+    "nodemailer": "^10.6.10"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
