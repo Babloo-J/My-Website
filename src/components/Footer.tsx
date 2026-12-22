@@ -4,14 +4,16 @@ import { SiteConfig } from '../data/profileData';
 interface FooterProps {
   config: SiteConfig;
   onOpenCustomizer: () => void;
-  onOpenNewsletter: () => void;
+  onOpenBlogs: () => void;
+  onOpenBI: () => void;
   onNavigateHome: (sectionId?: string) => void;
 }
 
 export function Footer({
   config,
   onOpenCustomizer,
-  onOpenNewsletter,
+  onOpenBlogs,
+  onOpenBI,
   onNavigateHome,
 }: FooterProps) {
   const year = new Date().getFullYear();
@@ -62,29 +64,36 @@ export function Footer({
               </li>
               <li>
                 <a href="#consulting" onClick={jumpTo('consulting')} className="transition-colors hover:text-white">
-                  Data Labeling Consulting
+                  AI Data Consulting
                 </a>
               </li>
               <li>
                 <a href="#services" onClick={jumpTo('services')} className="transition-colors hover:text-white">
-                  Topmate 1:1 Services
-                </a>
-              </li>
-              <li>
-                <a href="#blog" onClick={jumpTo('blog')} className="transition-colors hover:text-white">
-                  LinkedIn Blog &amp; Posts
+                  Career Mentorship
                 </a>
               </li>
               <li>
                 <a
-                  href="#/newsletter"
+                  href="#/business-intelligence"
                   onClick={(e) => {
                     e.preventDefault();
-                    onOpenNewsletter();
+                    onOpenBI();
                   }}
-                  className="font-medium text-red-400 transition-colors hover:text-red-300"
+                  className="transition-colors hover:text-white"
                 >
-                  Human In The Loop Newsletter
+                  Business Intelligence Consulting
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#/blogs"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenBlogs();
+                  }}
+                  className="transition-colors hover:text-white"
+                >
+                  Blogs
                 </a>
               </li>
             </ul>

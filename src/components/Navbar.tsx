@@ -4,17 +4,17 @@ import { useEffect, useState } from 'react';
 interface NavbarProps {
   firstName: string;
   lastName: string;
-  activePage: 'home' | 'newsletter';
+  activePage: 'home' | 'blogs' | 'bi';
   onNavigateHome: (sectionId?: string) => void;
-  onOpenNewsletter: () => void;
+  onOpenBlogs: () => void;
+  onOpenBI: () => void;
 }
 
 const SECTION_LINKS = [
   { label: 'About', sectionId: 'about', href: '#about' },
   { label: 'Experience', sectionId: 'experience', href: '#experience' },
-  { label: 'Consulting', sectionId: 'consulting', href: '#consulting' },
-  { label: 'Services', sectionId: 'services', href: '#services' },
-  { label: 'Blog', sectionId: 'blog', href: '#blog' },
+  { label: 'AI Data Consulting', sectionId: 'consulting', href: '#consulting' },
+  { label: 'Career Mentorship', sectionId: 'services', href: '#services' },
 ];
 
 export function Navbar({
@@ -22,7 +22,8 @@ export function Navbar({
   lastName,
   activePage,
   onNavigateHome,
-  onOpenNewsletter,
+  onOpenBlogs,
+  onOpenBI,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -42,7 +43,7 @@ export function Navbar({
           : 'border-b border-transparent bg-[#050505]/70 backdrop-blur-xs'
       }`}
     >
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-8 px-6 py-4">
+      <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-6 px-6 py-4">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="#top"
@@ -56,10 +57,10 @@ export function Navbar({
           <span className="text-red-500">{lastName}</span>.
         </a>
 
-        {/* Zone 2: Clean single-line navigation links */}
+        {/* Zone 2: Clean single-line navigation links (uniform color on Home) */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300"
+          className="hidden lg:flex items-center gap-5 xl:gap-6 text-[13px] xl:text-sm font-medium text-slate-300"
         >
           {SECTION_LINKS.map((item) => (
             <a
@@ -78,24 +79,40 @@ export function Navbar({
           ))}
 
           <a
-            href="#/newsletter"
+            href="#/business-intelligence"
             onClick={(e) => {
               e.preventDefault();
-              onOpenNewsletter();
+              onOpenBI();
             }}
-            aria-current={activePage === 'newsletter' ? 'page' : undefined}
+            aria-current={activePage === 'bi' ? 'page' : undefined}
             className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:bg-red-500 after:transition-all after:duration-200 ${
-              activePage === 'newsletter'
+              activePage === 'bi'
                 ? 'text-white after:w-full'
                 : 'text-slate-300 hover:text-white after:w-0 hover:after:w-full'
             }`}
           >
-            Newsletter
+            Business Intelligence Consulting
+          </a>
+
+          <a
+            href="#/blogs"
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenBlogs();
+            }}
+            aria-current={activePage === 'blogs' ? 'page' : undefined}
+            className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:bg-red-500 after:transition-all after:duration-200 ${
+              activePage === 'blogs'
+                ? 'text-white after:w-full'
+                : 'text-slate-300 hover:text-white after:w-0 hover:after:w-full'
+            }`}
+          >
+            Blogs
           </a>
         </nav>
 
         {/* Zone 3: Single Primary Action */}
-        <div className="hidden md:flex items-center shrink-0">
+        <div className="hidden lg:flex items-center shrink-0">
           <a
             href="#services"
             onClick={(e) => {
@@ -110,21 +127,21 @@ export function Navbar({
           </a>
         </div>
 
-        {/* Mobile menu toggle */}
+        {/* Mobile / Tablet menu toggle */}
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-200 transition-colors hover:bg-white/10 md:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-200 transition-colors hover:bg-white/10 lg:hidden"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile / Tablet Drawer */}
       {mobileOpen && (
-        <div className="border-t border-white/10 bg-[#0A0A0C] px-6 py-4 md:hidden">
+        <div className="border-t border-white/10 bg-[#0A0A0C] px-6 py-4 lg:hidden">
           <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
             {SECTION_LINKS.map((item) => (
               <a
@@ -143,20 +160,36 @@ export function Navbar({
               </a>
             ))}
             <a
-              href="#/newsletter"
+              href="#/business-intelligence"
               onClick={(e) => {
                 e.preventDefault();
                 setMobileOpen(false);
-                onOpenNewsletter();
+                onOpenBI();
               }}
-              aria-current={activePage === 'newsletter' ? 'page' : undefined}
+              aria-current={activePage === 'bi' ? 'page' : undefined}
               className={`flex min-h-[44px] items-center text-base font-medium ${
-                activePage === 'newsletter'
+                activePage === 'bi'
                   ? 'text-red-400'
                   : 'text-slate-200 hover:text-red-400'
               }`}
             >
-              Newsletter (10 Articles)
+              Business Intelligence Consulting
+            </a>
+            <a
+              href="#/blogs"
+              onClick={(e) => {
+                e.preventDefault();
+                setMobileOpen(false);
+                onOpenBlogs();
+              }}
+              aria-current={activePage === 'blogs' ? 'page' : undefined}
+              className={`flex min-h-[44px] items-center text-base font-medium ${
+                activePage === 'blogs'
+                  ? 'text-red-400'
+                  : 'text-slate-200 hover:text-red-400'
+              }`}
+            >
+              Blogs
             </a>
             <a
               href="#services"

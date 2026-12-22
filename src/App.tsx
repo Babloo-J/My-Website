@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { ArrowRight } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
 import { BlogPostModal } from './components/BlogPostModal';
-import { BlogSection } from './components/BlogSection';
+import { BusinessIntelligencePage } from './components/BusinessIntelligencePage';
 import { ContactSection } from './components/ContactSection';
 import { DataLabelingConsultingSection } from './components/DataLabelingConsultingSection';
 import { ExperienceSection } from './components/ExperienceSection';
@@ -31,10 +32,17 @@ import {
   TopmateService,
 } from './data/profileData';
 
-type ActivePage = 'home' | 'newsletter';
+type ActivePage = 'home' | 'blogs' | 'bi';
 
 function getPageFromHash(): ActivePage {
-  return window.location.hash.startsWith('#/newsletter') ? 'newsletter' : 'home';
+  if (
+    window.location.hash.startsWith('#/blogs') ||
+    window.location.hash.startsWith('#/newsletter')
+  ) {
+    return 'blogs';
+  }
+  if (window.location.hash.startsWith('#/business-intelligence')) return 'bi';
+  return 'home';
 }
 
 export default function App() {
@@ -49,7 +57,7 @@ export default function App() {
     const handleHashChange = () => {
       const next = getPageFromHash();
       setActivePage(next);
-      if (next === 'newsletter') {
+      if (next !== 'home') {
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
     };
@@ -57,11 +65,19 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  const handleOpenNewsletter = useCallback(() => {
-    if (window.location.hash !== '#/newsletter') {
-      window.location.hash = '#/newsletter';
+  const handleOpenBlogs = useCallback(() => {
+    if (window.location.hash !== '#/blogs') {
+      window.location.hash = '#/blogs';
     }
-    setActivePage('newsletter');
+    setActivePage('blogs');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenBI = useCallback(() => {
+    if (window.location.hash !== '#/business-intelligence') {
+      window.location.hash = '#/business-intelligence';
+    }
+    setActivePage('bi');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -103,15 +119,24 @@ export default function App() {
         lastName={config.lastName}
         activePage={activePage}
         onNavigateHome={handleNavigateHome}
-        onOpenNewsletter={handleOpenNewsletter}
+        onOpenBlogs={handleOpenBlogs}
+        onOpenBI={handleOpenBI}
       />
 
       <main>
-        {activePage === 'newsletter' ? (
+        {activePage === 'blogs' ? (
           <NewsletterPage
+            blogPosts={config.blogPosts}
+            linkedinActivityUrl={config.linkedinActivityUrl}
             topmateUrl={config.topmateUrl}
             onBackHome={() => handleNavigateHome('top')}
             onSelectPost={setSelectedPost}
+          />
+        ) : activePage === 'bi' ? (
+          <BusinessIntelligencePage
+            email={config.email}
+            topmateUrl={config.topmateUrl}
+            onBackHome={() => handleNavigateHome('top')}
           />
         ) : (
           <>
@@ -120,7 +145,7 @@ export default function App() {
             <AboutSection config={config} />
             <QualificationSection qualifications={config.qualifications} />
             <ExperienceSection experience={config.experience} linkedinUrl={config.linkedinUrl} />
-            <ExpertiseSection groups={config.expertiseGroups} />
+            <ExpertiseSection groups={config.expertiseGroups} onOpenBI={handleOpenBI} />
             <DataLabelingConsultingSection
               tracks={config.consultingTracks}
               topmateUrl={config.topmateUrl}
@@ -131,12 +156,38 @@ export default function App() {
               topmateUrl={config.topmateUrl}
               onSelectService={setSelectedService}
             />
-            <BlogSection
-              posts={config.blogPosts}
-              linkedinActivityUrl={config.linkedinActivityUrl}
-              onSelectPost={setSelectedPost}
-              onOpenNewsletter={handleOpenNewsletter}
-            />
+            <section
+              id="blog"
+              className="border-y border-white/10 bg-[#08080B] py-16 md:py-20"
+            >
+              <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-6 px-6 md:flex-row md:items-center">
+                <div className="max-w-2xl">
+                  <p className="text-sm font-medium text-red-400">Publications &amp; Insights</p>
+                  <h2
+                    className="font-display text-balance mt-2 font-bold tracking-tight text-white"
+                    style={{ fontSize: 'clamp(1.75rem, 2.8vw, 2.4rem)', lineHeight: 1.15 }}
+                  >
+                    Blogs
+                  </h2>
+                  <p className="mt-2.5 text-base leading-relaxed text-slate-400">
+                    Read all 10 published editions of Human In The Loop alongside featured LinkedIn
+                    field notes on data labeling, 3D HD mapping, and AI operations leadership.
+                  </p>
+                </div>
+
+                <a
+                  href="#/blogs"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleOpenBlogs();
+                  }}
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-red-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-red-500"
+                >
+                  <span>Read All Blogs</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            </section>
             <OutcomesSection outcomes={config.outcomes} linkedinUrl={config.linkedinUrl} />
             <FaqSection faqs={config.faqs} />
             <ContactSection config={config} preselectedTopic={preselectedTopic} />
@@ -147,7 +198,8 @@ export default function App() {
       <Footer
         config={config}
         onOpenCustomizer={() => setCustomizerOpen(true)}
-        onOpenNewsletter={handleOpenNewsletter}
+        onOpenBlogs={handleOpenBlogs}
+        onOpenBI={handleOpenBI}
         onNavigateHome={handleNavigateHome}
       />
 

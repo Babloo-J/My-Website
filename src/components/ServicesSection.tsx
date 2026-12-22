@@ -40,7 +40,7 @@ export function ServicesSection({
         {/* Section Header + Functional Segmented Category Filter */}
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
-            <p className="text-sm font-medium text-red-400">Topmate Offerings</p>
+            <p className="text-sm font-medium text-red-400">Career Mentorship</p>
             <h2
               className="font-display text-balance mt-3 font-bold tracking-tight text-white"
               style={{ fontSize: 'clamp(1.85rem, 3vw, 2.65rem)', lineHeight: 1.15 }}
@@ -203,7 +203,7 @@ export function ServicesSection({
             rel="noopener noreferrer"
             className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-red-400 whitespace-nowrap hover:text-red-300"
           >
-            <span>View All Services on Topmate</span>
+            <span>View All Career Mentorship Sessions</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>
