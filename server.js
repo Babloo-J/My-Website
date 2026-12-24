@@ -1,4 +1,6 @@
+import 'dotenv/config';
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import nodemailer from 'nodemailer';
@@ -6,20 +8,27 @@ import nodemailer from 'nodemailer';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = Number(process.env.PORT || 3000);
+const ENQUIRY_EMAIL = 'connectme@babloojaiswal.com';
+const isProd = process.env.NODE_ENV === 'production';
 
 app.use(express.json({ limit: '100kb' }));
-app.use(express.static(path.join(__dirname, 'dist')));
 
 app.post('/api/enquiry', async (req, res) => {
   const { name, email, phone, message, subject } = req.body || {};
+  const recipient = (process.env.ENQUIRY_TO || ENQUIRY_EMAIL).trim();
+
   if (!name || !email || !message) {
-    return res.status(400).json({ error: 'Name, email and message are required.' });
+    return res.status(400).json({ error: 'Name, email, and message are required.' });
   }
 
-  if (!process.env.SMTP_PASSWORD) {
-    console.error('SMTP_PASSWORD is not configured');
-    return res.status(503).json({ error: 'Email service is not configured yet.' });
+  const smtpPassword = process.env.SMTP_PASSWORD?.trim();
+  if (!smtpPassword || smtpPassword === 'SET_IN_HOSTINGER_ENVIRONMENT_VARIABLES') {
+    return res.status(503).json({
+      code: 'SMTP_NOT_CONFIGURED',
+      to: recipient,
+      error: `Direct email delivery is not configured yet. Please send your enquiry to ${recipient}.`,
+    });
   }
 
   try {
@@ -28,30 +37,50 @@ app.post('/api/enquiry', async (req, res) => {
       port: Number(process.env.SMTP_PORT || 465),
       secure: String(process.env.SMTP_SECURE || 'true') === 'true',
       auth: {
-        user: process.env.SMTP_USER || 'connectme@babloojaiswal.com',
-        pass: process.env.SMTP_PASSWORD
-      }
+        user: process.env.SMTP_USER || ENQUIRY_EMAIL,
+        pass: smtpPassword,
+      },
     });
 
     await transporter.sendMail({
-      from: process.env.SMTP_USER || 'connectme@babloojaiswal.com',
-      to: process.env.ENQUIRY_TO || 'connectme@babloojaiswal.com',
-      replyTo: email,
-      subject: subject || 'New website enquiry',
-      text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone || 'Not provided'}\n\n${message}`
+      from: process.env.SMTP_USER || ENQUIRY_EMAIL,
+      to: recipient,
+      replyTo: String(email).trim(),
+      subject: String(subject || 'New website enquiry').trim(),
+      text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone || 'Not provided'}\n\n${message}`,
     });
 
-    return res.json({ ok: true });
+    return res.json({ ok: true, to: recipient });
   } catch (error) {
     console.error('Enquiry email failed:', error?.message || error);
-    return res.status(500).json({ error: 'The enquiry could not be sent. Please try again.' });
+    return res.status(500).json({
+      to: recipient,
+      error: `The enquiry could not be delivered automatically right now. Please send it directly to ${recipient}.`,
+    });
   }
 });
 
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
-});
+async function startServer() {
+  const distDir = path.join(__dirname, 'dist');
+  const distIndex = path.join(distDir, 'index.html');
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+  if (isProd && fs.existsSync(distIndex)) {
+    app.use(express.static(distDir));
+    app.get('*', (_req, res) => {
+      res.sendFile(distIndex);
+    });
+  } else {
+    const { createServer: createViteServer } = await import('vite');
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on http://0.0.0.0:${PORT}`);
+  });
+}
+
+startServer();

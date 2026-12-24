@@ -148,6 +148,7 @@ export default function App() {
             <ExpertiseSection groups={config.expertiseGroups} onOpenBI={handleOpenBI} />
             <DataLabelingConsultingSection
               tracks={config.consultingTracks}
+              email={config.email}
               topmateUrl={config.topmateUrl}
               onInquireConsulting={handleInquireConsulting}
             />

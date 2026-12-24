@@ -1,8 +1,11 @@
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   BarChart3,
   Check,
+  Copy,
+  Mail,
   Maximize2,
   X,
 } from 'lucide-react';
@@ -22,6 +25,8 @@ interface BusinessIntelligencePageProps {
   topmateUrl: string;
   onBackHome: () => void;
 }
+
+const BI_TOPMATE_BOOKING_URL = 'https://topmate.io/babloo_jaiswal/2478089';
 
 type PlatformFilter = 'all' | BIPlatformId;
 
@@ -100,10 +105,14 @@ export function BusinessIntelligencePage({
   const [phone, setPhone] = useState('');
   const [company, setCompany] = useState('');
   const [message, setMessage] = useState('');
+  const recipientEmail = (contactEmail || 'connectme@babloojaiswal.com').trim();
   const [sending, setSending] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [feedback, setFeedback] = useState<{
-    type: 'success' | 'error';
+    type: 'success' | 'handoff' | 'error';
     text: string;
+    subject?: string;
+    body?: string;
   } | null>(null);
 
   useEffect(() => {
@@ -126,14 +135,38 @@ export function BusinessIntelligencePage({
     document.getElementById('bi-enquiry')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  async function handleCopyEnquiry(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSending(true);
+    setCopied(false);
     setFeedback(null);
 
+    const enquirySubject = `Business Intelligence Consulting Enquiry — ${selectedService}`;
     const formattedMessage = [
       `Requested Offering: ${selectedService}`,
       company.trim() ? `Company / Role: ${company.trim()}` : null,
+      '',
+      message.trim(),
+    ]
+      .filter((line) => line !== null)
+      .join('\n');
+
+    const fullEmailBody = [
+      `Name: ${name.trim()}`,
+      `Email: ${senderEmail.trim()}`,
+      `Phone: ${phone.trim() || 'Not provided'}`,
+      company.trim() ? `Company / Role: ${company.trim()}` : null,
+      `Offering: ${selectedService}`,
       '',
       message.trim(),
     ]
@@ -149,36 +182,52 @@ export function BusinessIntelligencePage({
           email: senderEmail.trim(),
           phone: phone.trim(),
           message: formattedMessage,
-          subject: `Business Intelligence Consulting Enquiry — ${selectedService}`,
+          subject: enquirySubject,
         }),
       });
 
       const contentType = response.headers.get('content-type') || '';
       const result = contentType.includes('application/json') ? await response.json() : null;
 
-      if (!response.ok) {
-        throw new Error(
-          result?.error ||
-            'Unable to deliver your enquiry automatically right now. Please email us directly below.'
-        );
+      if (response.ok) {
+        setFeedback({
+          type: 'success',
+          text: `Thank you, ${name.trim()}. Your ${selectedService} enquiry has been sent to ${result?.to || recipientEmail}.`,
+        });
+        setName('');
+        setSenderEmail('');
+        setPhone('');
+        setCompany('');
+        setMessage('');
+        return;
       }
 
-      setFeedback({
-        type: 'success',
-        text: `Thank you, ${name.trim()}. Your ${selectedService} enquiry has been sent successfully.`,
-      });
-      setName('');
-      setSenderEmail('');
-      setPhone('');
-      setCompany('');
-      setMessage('');
+      // If SMTP isn't configured yet or server route isn't reachable, present a clean direct email handoff
+      if (response.status === 503 || response.status === 404 || result?.code === 'SMTP_NOT_CONFIGURED') {
+        setFeedback({
+          type: 'handoff',
+          text: `Your enquiry for ${selectedService} is ready to send directly to ${recipientEmail}. Click below to open your pre-filled email or copy the details.`,
+          subject: enquirySubject,
+          body: fullEmailBody,
+        });
+        return;
+      }
+
+      throw new Error(
+        result?.error ||
+          `Unable to deliver your enquiry automatically right now. Please send it directly to ${recipientEmail}.`
+      );
     } catch (error) {
+      // Network error or non-JSON proxy response — still offer clean direct handoff to connectme@babloojaiswal.com
+      const messageText =
+        error instanceof Error && error.message && !error.message.includes('fetch')
+          ? error.message
+          : `Your enquiry for ${selectedService} is ready to send directly to ${recipientEmail}.`;
       setFeedback({
-        type: 'error',
-        text:
-          error instanceof Error
-            ? error.message
-            : 'Unable to send enquiry automatically. Please try again or email directly.',
+        type: 'handoff',
+        text: messageText,
+        subject: enquirySubject,
+        body: fullEmailBody,
       });
     } finally {
       setSending(false);
@@ -244,14 +293,13 @@ export function BusinessIntelligencePage({
               </a>
 
               <a
-                href="#bi-offerings"
-                onClick={(event) => {
-                  event.preventDefault();
-                  document.getElementById('bi-offerings')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="inline-flex min-h-[48px] items-center rounded-lg border border-white/15 bg-white/[0.03] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-white/35 hover:bg-white/[0.07]"
+                href={BI_TOPMATE_BOOKING_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.03] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-white/35 hover:bg-white/[0.07]"
               >
-                <span>View Dashboards</span>
+                <span>Book a Session</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -581,18 +629,18 @@ export function BusinessIntelligencePage({
               <p>
                 Direct Email:{' '}
                 <a
-                  href={`mailto:${contactEmail}?subject=${encodeURIComponent(
+                  href={`mailto:${recipientEmail}?subject=${encodeURIComponent(
                     `Business Intelligence Consulting Enquiry — ${selectedService}`
                   )}`}
                   className="font-medium text-white underline decoration-white/20 underline-offset-4 transition-colors hover:text-red-400 hover:decoration-red-400"
                 >
-                  {contactEmail}
+                  {recipientEmail}
                 </a>
               </p>
               <p>
                 Prefer a live call first?{' '}
                 <a
-                  href={topmateUrl}
+                  href={BI_TOPMATE_BOOKING_URL || topmateUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-medium text-red-400 transition-colors hover:text-red-300"
@@ -721,16 +769,28 @@ export function BusinessIntelligencePage({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-              <button
-                type="submit"
-                disabled={sending}
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-red-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap transition-colors duration-150 hover:bg-red-500 disabled:opacity-60"
-              >
-                <span>{sending ? 'Sending Enquiry…' : 'Send BI Enquiry'}</span>
-                {!sending && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={sending}
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-red-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap transition-colors duration-150 hover:bg-red-500 disabled:opacity-60"
+                >
+                  <span>{sending ? 'Sending Enquiry…' : 'Send BI Enquiry'}</span>
+                  {!sending && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                </button>
 
-              <span className="text-xs text-slate-500">Sent directly to {contactEmail}</span>
+                <a
+                  href={BI_TOPMATE_BOOKING_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap transition-colors duration-150 hover:border-white/35 hover:bg-white/[0.08]"
+                >
+                  <span>Book a Session</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+
+              <span className="text-xs text-slate-500">Mapped to {recipientEmail}</span>
             </div>
 
             {feedback && (
@@ -739,21 +799,56 @@ export function BusinessIntelligencePage({
                 className={`rounded-xl border p-4 text-sm leading-relaxed ${
                   feedback.type === 'success'
                     ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
-                    : 'border-red-500/30 bg-red-500/10 text-red-200'
+                    : feedback.type === 'handoff'
+                      ? 'border-white/15 bg-[#07070A] text-slate-200'
+                      : 'border-red-500/30 bg-red-500/10 text-red-200'
                 }`}
               >
                 <p>{feedback.text}</p>
-                {feedback.type === 'error' && (
-                  <a
-                    href={`mailto:${contactEmail}?subject=${encodeURIComponent(
-                      `Business Intelligence Consulting Enquiry — ${selectedService}`
-                    )}&body=${encodeURIComponent(
-                      `Name: ${name}\nEmail: ${senderEmail}\nPhone: ${phone}\nCompany: ${company}\n\n${message}`
-                    )}`}
-                    className="mt-2 inline-flex font-semibold text-white underline underline-offset-4 hover:text-red-300"
-                  >
-                    Open pre-filled email to {contactEmail}
-                  </a>
+                {feedback.type !== 'success' && (
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <a
+                      href={`mailto:${recipientEmail}?subject=${encodeURIComponent(
+                        feedback.subject ||
+                          `Business Intelligence Consulting Enquiry — ${selectedService}`
+                      )}&body=${encodeURIComponent(
+                        feedback.body ||
+                          `Name: ${name}\nEmail: ${senderEmail}\nPhone: ${phone}\nCompany: ${company}\n\n${message}`
+                      )}`}
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap transition-colors hover:bg-red-500"
+                    >
+                      <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Email {recipientEmail}</span>
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleCopyEnquiry(
+                          `To: ${recipientEmail}\nSubject: ${
+                            feedback.subject ||
+                            `Business Intelligence Consulting Enquiry — ${selectedService}`
+                          }\n\n${
+                            feedback.body ||
+                            `Name: ${name}\nEmail: ${senderEmail}\nPhone: ${phone}\nCompany: ${company}\n\n${message}`
+                          }`
+                        )
+                      }
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap transition-colors hover:border-white/35"
+                    >
+                      {copied ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                          <span>Copied Details</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Copy Enquiry Details</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 )}
               </div>
             )}

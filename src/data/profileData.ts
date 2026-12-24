@@ -489,7 +489,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       ],
       deliverables:
         'Clear operational roadmap covering workflow architecture, QA governance benchmarks, and immediate execution priorities.',
-      bookingUrl: 'https://topmate.io/babloo_jaiswal',
+      bookingUrl: 'https://topmate.io/babloo_jaiswal/2428146',
     },
     {
       id: 'resume-review',
@@ -515,7 +515,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       ],
       deliverables:
         'Annotated resume feedback notes plus a prioritized rewrite checklist you can apply immediately.',
-      bookingUrl: 'https://topmate.io/babloo_jaiswal',
+      bookingUrl: 'https://topmate.io/babloo_jaiswal/2399180',
     },
     {
       id: 'linkedin-audit',
@@ -539,7 +539,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       ],
       deliverables:
         'Section-by-section LinkedIn optimization blueprint with rewritten headline angles and outreach templates.',
-      bookingUrl: 'https://topmate.io/babloo_jaiswal',
+      bookingUrl: 'https://topmate.io/babloo_jaiswal/2478808',
     },
     {
       id: 'mock-interview',
@@ -563,7 +563,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       ],
       deliverables:
         'Structured feedback scorecard across executive signal, depth, and clarity—plus a targeted prep plan.',
-      bookingUrl: 'https://topmate.io/babloo_jaiswal',
+      bookingUrl: 'https://topmate.io/babloo_jaiswal/2419087',
     },
     {
       id: 'career-strategy',
@@ -587,7 +587,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       ],
       deliverables:
         'A realistic 30-60-90 day career transition blueprint with concrete weekly milestones.',
-      bookingUrl: 'https://topmate.io/babloo_jaiswal',
+      bookingUrl: 'https://topmate.io/babloo_jaiswal/2399090',
     },
     {
       id: 'ama-clarity',
@@ -609,7 +609,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
       ],
       deliverables:
         'Clear, candid answers during the call and a crisp set of immediate next steps.',
-      bookingUrl: 'https://topmate.io/babloo_jaiswal',
+      bookingUrl: 'https://topmate.io/babloo_jaiswal/2399129',
     },
   ],
   blogPosts: [
@@ -852,6 +852,23 @@ export function loadSiteConfig(): SiteConfig {
         ? DEFAULT_SITE_CONFIG.heroSubheadline
         : parsed.heroSubheadline;
 
+    const defaultServiceUrlById = new Map(
+      DEFAULT_SITE_CONFIG.services.map((service) => [service.id, service.bookingUrl])
+    );
+
+    const normalizedServices = (
+      parsed.services?.length ? parsed.services : DEFAULT_SITE_CONFIG.services
+    ).map((service) => {
+      const updatedUrl = defaultServiceUrlById.get(service.id);
+      if (
+        updatedUrl &&
+        (!service.bookingUrl || service.bookingUrl === 'https://topmate.io/babloo_jaiswal')
+      ) {
+        return { ...service, bookingUrl: updatedUrl };
+      }
+      return service;
+    });
+
     return {
       ...DEFAULT_SITE_CONFIG,
       ...parsed,
@@ -875,7 +892,7 @@ export function loadSiteConfig(): SiteConfig {
       consultingTracks: parsed.consultingTracks?.length
         ? parsed.consultingTracks
         : DEFAULT_SITE_CONFIG.consultingTracks,
-      services: parsed.services?.length ? parsed.services : DEFAULT_SITE_CONFIG.services,
+      services: normalizedServices,
       blogPosts: parsed.blogPosts?.length ? parsed.blogPosts : DEFAULT_SITE_CONFIG.blogPosts,
     };
   } catch {

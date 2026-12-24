@@ -113,18 +113,29 @@ export function Navbar({
 
         {/* Zone 3: Single Primary Action */}
         <div className="hidden lg:flex items-center shrink-0">
-          <a
-            href="#services"
-            onClick={(e) => {
-              if (activePage !== 'home') {
-                e.preventDefault();
-                onNavigateHome('services');
-              }
-            }}
-            className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-red-500"
-          >
-            Book a Session
-          </a>
+          {activePage === 'bi' ? (
+            <a
+              href="https://topmate.io/babloo_jaiswal/2478089"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-red-500"
+            >
+              Book a Session
+            </a>
+          ) : (
+            <a
+              href="#services"
+              onClick={(e) => {
+                if (activePage !== 'home') {
+                  e.preventDefault();
+                  onNavigateHome('services');
+                }
+              }}
+              className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-red-500"
+            >
+              Book a Session
+            </a>
+          )}
         </div>
 
         {/* Mobile / Tablet menu toggle */}
@@ -191,19 +202,31 @@ export function Navbar({
             >
               Blogs
             </a>
-            <a
-              href="#services"
-              onClick={(e) => {
-                setMobileOpen(false);
-                if (activePage !== 'home') {
-                  e.preventDefault();
-                  onNavigateHome('services');
-                }
-              }}
-              className="mt-3 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-500"
-            >
-              Book a Session
-            </a>
+            {activePage === 'bi' ? (
+              <a
+                href="https://topmate.io/babloo_jaiswal/2478089"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className="mt-3 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-500"
+              >
+                Book a Session
+              </a>
+            ) : (
+              <a
+                href="#services"
+                onClick={(e) => {
+                  setMobileOpen(false);
+                  if (activePage !== 'home') {
+                    e.preventDefault();
+                    onNavigateHome('services');
+                  }
+                }}
+                className="mt-3 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-500"
+              >
+                Book a Session
+              </a>
+            )}
           </nav>
         </div>
       )}
