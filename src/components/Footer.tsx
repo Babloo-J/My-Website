@@ -106,6 +106,17 @@ export function Footer({
                   Blogs
                 </a>
               </li>
+              <li>
+                <a
+                  href="https://resumetemplates.babloojaiswal.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 transition-colors hover:text-red-400"
+                >
+                  <span>Resume Templates</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </li>
             </ul>
           </div>
 

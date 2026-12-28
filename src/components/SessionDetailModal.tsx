@@ -182,14 +182,29 @@ export function SessionDetailModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="mt-7 flex flex-wrap items-center justify-end gap-3 border-t border-white/10 pt-5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-[44px] rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-300 transition-colors hover:border-white/35 hover:text-white"
-          >
-            Close
-          </button>
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
+          <div>
+            {service.id === 'resume-review' && (
+              <a
+                href="https://resumetemplates.babloojaiswal.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[40px] items-center gap-1 text-xs font-semibold text-red-400 transition-colors hover:text-red-300"
+              >
+                <span>Open Resume Templates &amp; Editor</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[44px] rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-300 transition-colors hover:border-white/35 hover:text-white"
+            >
+              Close
+            </button>
 
           <a
             href={resolvedHref}
@@ -201,6 +216,7 @@ export function SessionDetailModal({
             <span>{isInternal ? 'Go to Contact Form' : 'Continue to Topmate'}</span>
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
+          </div>
         </div>
       </div>
     </div>
