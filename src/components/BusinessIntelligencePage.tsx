@@ -14,16 +14,30 @@ import {
   BI_ADDITIONAL_DASHBOARD,
   BI_COMPARISON_ROWS,
   BI_ENQUIRY_OPTIONS,
+  BI_INDUSTRY_DASHBOARDS,
   BI_OFFERINGS,
   BI_PROOF_METRICS,
+  BIIndustryDashboard,
   BIOffering,
   BIPlatformId,
 } from '../data/biConsultingData';
+import { BIIndustryMarquee } from './BIIndustryMarquee';
+
+interface LightboxPreviewItem {
+  eyebrow: string;
+  dashboardTitle: string;
+  imageUrl: string;
+  imageAlt: string;
+  caption: string;
+  enquiryLabel: string;
+  enquiryValue: string;
+}
 
 interface BusinessIntelligencePageProps {
   email: string;
   topmateUrl: string;
   onBackHome: () => void;
+  embedded?: boolean;
 }
 
 const BI_TOPMATE_BOOKING_URL = 'https://topmate.io/babloo_jaiswal/2478089';
@@ -94,9 +108,35 @@ export function BusinessIntelligencePage({
   email: contactEmail,
   topmateUrl,
   onBackHome,
+  embedded = false,
 }: BusinessIntelligencePageProps) {
   const [activeFilter, setActiveFilter] = useState<PlatformFilter>('all');
-  const [lightboxOffering, setLightboxOffering] = useState<BIOffering | null>(null);
+  const [lightboxItem, setLightboxItem] = useState<LightboxPreviewItem | null>(null);
+
+  const openOfferingLightbox = (offering: BIOffering) => {
+    setLightboxItem({
+      eyebrow: `${offering.platformName} · Sample Dashboard Preview`,
+      dashboardTitle: offering.dashboardTitle,
+      imageUrl: offering.imageUrl,
+      imageAlt: offering.imageAlt,
+      caption:
+        'Illustrative layout demonstrating KPI hierarchy, visual density, and drill-down design.',
+      enquiryLabel: `Enquire About ${offering.title}`,
+      enquiryValue: offering.title,
+    });
+  };
+
+  const openIndustryLightbox = (dashboard: BIIndustryDashboard) => {
+    setLightboxItem({
+      eyebrow: `${dashboard.industry} · ${dashboard.platformName}`,
+      dashboardTitle: dashboard.dashboardTitle,
+      imageUrl: dashboard.imageUrl,
+      imageAlt: dashboard.imageAlt,
+      caption: `${dashboard.description} Key KPIs: ${dashboard.keyMetrics.join(' · ')}.`,
+      enquiryLabel: `Request ${dashboard.industry} Dashboard`,
+      enquiryValue: dashboard.enquiryValue,
+    });
+  };
 
   // Enquiry Form State
   const [selectedService, setSelectedService] = useState<string>(BI_ENQUIRY_OPTIONS[0]);
@@ -116,13 +156,13 @@ export function BusinessIntelligencePage({
   } | null>(null);
 
   useEffect(() => {
-    if (!lightboxOffering) return;
+    if (!lightboxItem) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setLightboxOffering(null);
+      if (event.key === 'Escape') setLightboxItem(null);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxOffering]);
+  }, [lightboxItem]);
 
   const visibleOfferings =
     activeFilter === 'all'
@@ -235,94 +275,96 @@ export function BusinessIntelligencePage({
   }
 
   return (
-    <div className="min-h-[85vh] bg-[#050505]">
-      {/* Hero Section */}
-      <section className="subtle-grid-bg relative overflow-hidden border-b border-white/10 pt-10 pb-16 md:pt-14 md:pb-20">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-28 left-1/2 h-[420px] w-[780px] -translate-x-1/2 rounded-full bg-red-600/10 blur-[120px]"
-        />
+    <div className={embedded ? 'bg-[#050505]' : 'min-h-[85vh] bg-[#050505]'}>
+      {/* Hero Section (omitted when embedded inside Global DataOps & Delivery Consulting) */}
+      {!embedded && (
+        <section className="subtle-grid-bg relative overflow-hidden border-b border-white/10 pt-10 pb-16 md:pt-14 md:pb-20">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-28 left-1/2 h-[420px] w-[780px] -translate-x-1/2 rounded-full bg-red-600/10 blur-[120px]"
+          />
 
-        <div className="relative mx-auto max-w-[1200px] px-6">
-          <a
-            href="#top"
-            onClick={(event) => {
-              event.preventDefault();
-              onBackHome();
-            }}
-            className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-slate-400 transition-colors hover:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Back to Portfolio</span>
-          </a>
+          <div className="relative mx-auto max-w-[1200px] px-6">
+            <a
+              href="#top"
+              onClick={(event) => {
+                event.preventDefault();
+                onBackHome();
+              }}
+              className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-slate-400 transition-colors hover:text-white"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Back to Portfolio</span>
+            </a>
 
-          <div className="mt-8 grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <p className="text-sm font-medium tracking-wide text-red-400">
-                Business Intelligence &amp; Analytics Advisory
-              </p>
+            <div className="mt-8 grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-8">
+                <p className="text-sm font-medium tracking-wide text-red-400">
+                  Business Intelligence &amp; Analytics Advisory
+                </p>
 
-              <h1
-                className="font-display text-balance mt-3 font-bold tracking-tight text-white"
-                style={{ fontSize: 'clamp(2.25rem, 4.2vw, 3.6rem)', lineHeight: 1.07 }}
-              >
-                Decision-Ready Dashboards Across{' '}
-                <span className="bg-gradient-to-r from-red-400 via-red-500 to-orange-400 bg-clip-text text-transparent">
-                  Power BI, Tableau &amp; Looker.
-                </span>
-              </h1>
+                <h1
+                  className="font-display text-balance mt-3 font-bold tracking-tight text-white"
+                  style={{ fontSize: 'clamp(2.25rem, 4.2vw, 3.6rem)', lineHeight: 1.07 }}
+                >
+                  Decision-Ready Dashboards Across{' '}
+                  <span className="bg-gradient-to-r from-red-400 via-red-500 to-orange-400 bg-clip-text text-transparent">
+                    Power BI, Tableau &amp; Looker.
+                  </span>
+                </h1>
 
-              <p className="mt-5 max-w-[65ch] text-base leading-relaxed text-slate-300 md:text-[17px]">
-                Built from 20+ years running high-accountability operations floors—turning raw CRM,
-                ERP, SLA, and workforce data into executive reporting systems that cut manual effort
-                by half and keep leadership aligned on real metrics.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 lg:col-span-4 lg:justify-end">
-              <a
-                href="#bi-enquiry"
-                onClick={(event) => {
-                  event.preventDefault();
-                  document.getElementById('bi-enquiry')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-red-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-red-500"
-              >
-                <span>Send a BI Enquiry</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-
-              <a
-                href={BI_TOPMATE_BOOKING_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.03] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-white/35 hover:bg-white/[0.07]"
-              >
-                <span>Book a Session</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-
-          {/* Full-Width 4-Column Proof Strip */}
-          <div className="mt-12 grid grid-cols-1 divide-y divide-white/10 rounded-xl border border-white/10 bg-[#0C0C0F] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-            {BI_PROOF_METRICS.map((metric) => (
-              <div
-                key={metric.label}
-                className="flex flex-col justify-between px-6 py-5 sm:border-b sm:border-white/10 lg:border-b-0"
-              >
-                <span className="font-display tabular-nums text-2xl font-bold text-white md:text-3xl">
-                  {metric.value}
-                </span>
-                <div className="mt-2">
-                  <p className="text-sm font-semibold text-slate-200">{metric.label}</p>
-                  <p className="mt-0.5 text-xs text-slate-400">{metric.context}</p>
-                </div>
+                <p className="mt-5 max-w-[65ch] text-base leading-relaxed text-slate-300 md:text-[17px]">
+                  Built from 20+ years running high-accountability operations floors—turning raw CRM,
+                  ERP, SLA, and workforce data into executive reporting systems that cut manual effort
+                  by half and keep leadership aligned on real metrics.
+                </p>
               </div>
-            ))}
+
+              <div className="flex flex-wrap items-center gap-3 lg:col-span-4 lg:justify-end">
+                <a
+                  href="#bi-enquiry"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    document.getElementById('bi-enquiry')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-red-600 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-red-500"
+                >
+                  <span>Send a BI Enquiry</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+
+                <a
+                  href={BI_TOPMATE_BOOKING_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[48px] items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.03] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:border-white/35 hover:bg-white/[0.07]"
+                >
+                  <span>Book a Session</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            {/* Full-Width 4-Column Proof Strip */}
+            <div className="mt-12 grid grid-cols-1 divide-y divide-white/10 rounded-xl border border-white/10 bg-[#0C0C0F] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+              {BI_PROOF_METRICS.map((metric) => (
+                <div
+                  key={metric.label}
+                  className="flex flex-col justify-between px-6 py-5 sm:border-b sm:border-white/10 lg:border-b-0"
+                >
+                  <span className="font-display tabular-nums text-2xl font-bold text-white md:text-3xl">
+                    {metric.value}
+                  </span>
+                  <div className="mt-2">
+                    <p className="text-sm font-semibold text-slate-200">{metric.label}</p>
+                    <p className="mt-0.5 text-xs text-slate-400">{metric.context}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Consulting Offerings & Dashboard Screenshots */}
       <section id="bi-offerings" className="mx-auto max-w-[1200px] px-6 py-16 md:py-24">
@@ -457,7 +499,7 @@ export function BusinessIntelligencePage({
                   >
                     <DashboardPreview
                       offering={offering}
-                      onExpand={setLightboxOffering}
+                      onExpand={openOfferingLightbox}
                     />
                   </div>
                 </div>
@@ -471,7 +513,7 @@ export function BusinessIntelligencePage({
               <div className="lg:col-span-7">
                 <DashboardPreview
                   offering={BI_ADDITIONAL_DASHBOARD}
-                  onExpand={setLightboxOffering}
+                  onExpand={openOfferingLightbox}
                 />
               </div>
 
@@ -543,8 +585,14 @@ export function BusinessIntelligencePage({
         </div>
       </section>
 
+      {/* Cross-Industry Continuous Marquee & Filterable Gallery (10 Dashboards) */}
+      <BIIndustryMarquee
+        dashboards={BI_INDUSTRY_DASHBOARDS}
+        onSelectDashboard={openIndustryLightbox}
+      />
+
       {/* Platform Comparison Matrix */}
-      <section className="border-y border-white/10 bg-[#08080B] py-16 md:py-22">
+      <section className="border-t border-white/10 bg-[#050505] py-16 md:py-22">
         <div className="mx-auto max-w-[1200px] px-6">
           <div className="max-w-2xl">
             <p className="text-sm font-medium text-red-400">Platform Guide</p>
@@ -857,13 +905,13 @@ export function BusinessIntelligencePage({
       </section>
 
       {/* Fullscreen Dashboard Lightbox Modal */}
-      {lightboxOffering && (
+      {lightboxItem && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="bi-lightbox-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-xs md:p-8"
-          onClick={() => setLightboxOffering(null)}
+          onClick={() => setLightboxItem(null)}
         >
           <div
             onClick={(event) => event.stopPropagation()}
@@ -871,20 +919,18 @@ export function BusinessIntelligencePage({
           >
             <div className="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-4">
               <div>
-                <p className="text-xs font-medium text-red-400">
-                  {lightboxOffering.platformName} · Sample Dashboard Preview
-                </p>
+                <p className="text-xs font-medium text-red-400">{lightboxItem.eyebrow}</p>
                 <h3
                   id="bi-lightbox-title"
                   className="font-display mt-0.5 text-lg font-bold text-white"
                 >
-                  {lightboxOffering.dashboardTitle}
+                  {lightboxItem.dashboardTitle}
                 </h3>
               </div>
 
               <button
                 type="button"
-                onClick={() => setLightboxOffering(null)}
+                onClick={() => setLightboxItem(null)}
                 aria-label="Close dashboard preview"
                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
               >
@@ -894,29 +940,28 @@ export function BusinessIntelligencePage({
 
             <div className="bg-[#050507] p-3 md:p-5">
               <img
-                src={lightboxOffering.imageUrl}
-                alt={lightboxOffering.imageAlt}
+                src={lightboxItem.imageUrl}
+                alt={lightboxItem.imageAlt}
                 referrerPolicy="no-referrer"
                 className="max-h-[72vh] w-full rounded-lg object-contain"
               />
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 px-6 py-4">
-              <p className="text-xs text-slate-400">
-                Illustrative layout demonstrating KPI hierarchy, visual density, and drill-down
-                design.
+              <p className="max-w-3xl text-xs leading-relaxed text-slate-400">
+                {lightboxItem.caption}
               </p>
 
               <button
                 type="button"
                 onClick={() => {
-                  const title = lightboxOffering.title;
-                  setLightboxOffering(null);
-                  handleEnquireForOffering(title);
+                  const target = lightboxItem.enquiryValue;
+                  setLightboxItem(null);
+                  handleEnquireForOffering(target);
                 }}
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap transition-colors hover:bg-red-500"
               >
-                <span>Enquire About {lightboxOffering.title}</span>
+                <span>{lightboxItem.enquiryLabel}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>

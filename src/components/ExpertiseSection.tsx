@@ -3,10 +3,10 @@ import { ExpertiseGroup } from '../data/profileData';
 
 interface ExpertiseSectionProps {
   groups: ExpertiseGroup[];
-  onOpenBI: () => void;
+  onOpenConsulting: () => void;
 }
 
-export function ExpertiseSection({ groups, onOpenBI }: ExpertiseSectionProps) {
+export function ExpertiseSection({ groups, onOpenConsulting }: ExpertiseSectionProps) {
   return (
     <section
       id="expertise"
@@ -29,14 +29,14 @@ export function ExpertiseSection({ groups, onOpenBI }: ExpertiseSectionProps) {
           </div>
 
           <a
-            href="#/business-intelligence"
+            href="#/consulting"
             onClick={(e) => {
               e.preventDefault();
-              onOpenBI();
+              onOpenConsulting();
             }}
             className="inline-flex min-h-[44px] items-center gap-2 self-start rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-red-500 lg:self-auto"
           >
-            <span>Explore Business Intelligence Consulting</span>
+            <span>Explore Global DataOps &amp; Delivery Consulting</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>

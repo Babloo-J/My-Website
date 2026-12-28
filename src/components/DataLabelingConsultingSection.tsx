@@ -21,6 +21,7 @@ interface DataLabelingConsultingSectionProps {
   tracks: ConsultingTrack[];
   email?: string;
   topmateUrl: string;
+  hideHeader?: boolean;
   onInquireConsulting?: (trackTitle: string) => void;
 }
 
@@ -75,6 +76,7 @@ export function DataLabelingConsultingSection({
   tracks,
   email: contactEmail,
   topmateUrl,
+  hideHeader = false,
 }: DataLabelingConsultingSectionProps) {
   const [failedVisuals, setFailedVisuals] = useState<Record<string, boolean>>({});
   const [lightboxItem, setLightboxItem] = useState<AnnotationShowcaseItem | null>(null);
@@ -232,43 +234,49 @@ export function DataLabelingConsultingSection({
   return (
     <section
       id="consulting"
-      className="border-y border-white/10 bg-[#08080B] py-20 md:py-28"
+      className={
+        hideHeader
+          ? 'bg-[#050505] py-16 md:py-20'
+          : 'border-y border-white/10 bg-[#08080B] py-20 md:py-28'
+      }
     >
       <div className="mx-auto max-w-[1200px] px-6">
         {/* Top Split Header */}
-        <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <p className="text-sm font-medium text-red-400">
-              Dedicated Consulting Service · AI Data &amp; Spatial Ops
-            </p>
-            <h2
-              className="font-display text-balance mt-3 font-bold tracking-tight text-white"
-              style={{ fontSize: 'clamp(1.9rem, 3.2vw, 2.8rem)', lineHeight: 1.13 }}
-            >
-              Data Labeling &amp; Annotation Opportunity Consulting
-            </h2>
-            <p className="mt-4 max-w-[66ch] text-base leading-relaxed text-slate-300">
-              A dedicated advisory practice for founders, AI product teams, and BPO/delivery
-              organizations evaluating or scaling high-accuracy Data Labeling, 2D/3D/4D Computer
-              Vision, HD Mapping, and Human-in-the-Loop (HITL) annotation operations.
-            </p>
-          </div>
+        {!hideHeader && (
+          <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-8">
+              <p className="text-sm font-medium text-red-400">
+                Dedicated Consulting Service · AI Data &amp; Spatial Ops
+              </p>
+              <h2
+                className="font-display text-balance mt-3 font-bold tracking-tight text-white"
+                style={{ fontSize: 'clamp(1.9rem, 3.2vw, 2.8rem)', lineHeight: 1.13 }}
+              >
+                Data Labeling &amp; Annotation Opportunity Consulting
+              </h2>
+              <p className="mt-4 max-w-[66ch] text-base leading-relaxed text-slate-300">
+                A dedicated advisory practice for founders, AI product teams, and BPO/delivery
+                organizations evaluating or scaling high-accuracy Data Labeling, 2D/3D/4D Computer
+                Vision, HD Mapping, and Human-in-the-Loop (HITL) annotation operations.
+              </p>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-3 lg:col-span-4 lg:justify-end">
-            <a
-              href={AI_TOPMATE_BOOKING_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white whitespace-nowrap transition-colors duration-150 hover:bg-red-500"
-            >
-              <span>Book Advisory Call</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+            <div className="flex flex-wrap items-center gap-3 lg:col-span-4 lg:justify-end">
+              <a
+                href={AI_TOPMATE_BOOKING_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white whitespace-nowrap transition-colors duration-150 hover:bg-red-500"
+              >
+                <span>Book Advisory Call</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Dedicated 3-Column 2D / 3D / 4D Visual Showcase Gallery */}
-        <div className="mt-12">
+        <div className={hideHeader ? '' : 'mt-12'}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="font-display text-lg font-semibold text-white md:text-xl">
               2D, 3D &amp; 4D Annotation Modalities We Architect

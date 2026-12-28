@@ -176,6 +176,7 @@ export const BI_ENQUIRY_OPTIONS = [
   'Tableau Consulting',
   'Looker Consulting',
   'Multi-Platform BI Advisory',
+  'Industry-Specific Dashboard Build',
   'Dashboard Audit & Optimization',
 ];
 
@@ -209,3 +210,159 @@ export const BI_ADDITIONAL_DASHBOARD: BIOffering = {
   typicalEngagement: 'Custom multi-site operations command dashboard (Power BI, Tableau, or Looker)',
   accentHex: '#EF4444',
 };
+
+export interface BIIndustryDashboard {
+  id: string;
+  industry: string;
+  platformName: string;
+  enquiryValue: string;
+  dashboardTitle: string;
+  imageUrl: string;
+  imageAlt: string;
+  keyMetrics: string[];
+  description: string;
+  row: 1 | 2;
+}
+
+export const BI_INDUSTRY_DASHBOARDS: BIIndustryDashboard[] = [
+  {
+    id: 'healthcare-ops',
+    industry: 'Healthcare',
+    platformName: 'Power BI',
+    enquiryValue: 'Power BI Consulting',
+    dashboardTitle: 'Clinical Operations & Patient Flow',
+    imageUrl: '/src/assets/images/bi_healthcare_dashboard_1798289174843.jpg',
+    imageAlt:
+      'Healthcare & Clinical Operations Power BI dashboard screenshot showing bed occupancy, ER wait time, readmission rate, admissions vs discharges trend, department SLA compliance, and shift staffing heatmap.',
+    keyMetrics: ['Bed Occupancy', 'Avg ER Wait', 'Readmission %', 'Dept SLA'],
+    description:
+      'Track hospital capacity, emergency turnaround, discharge velocity, and shift-level clinical staffing across departments.',
+    row: 1,
+  },
+  {
+    id: 'supply-chain-logistics',
+    industry: 'Supply Chain',
+    platformName: 'Tableau',
+    enquiryValue: 'Tableau Consulting',
+    dashboardTitle: 'Global Freight & OTIF Logistics',
+    imageUrl: '/src/assets/images/bi_logistics_dashboard_1798289176637.jpg',
+    imageAlt:
+      'Supply Chain & Logistics Tableau dashboard screenshot featuring freight route hub map, OTIF delivery KPI, daily on-time vs delayed shipment trend, warehouse capacity bars, and carrier performance scorecard.',
+    keyMetrics: ['OTIF Delivery', 'Fleet Utilization', 'Freight Cost/Mi', 'Carrier SLA'],
+    description:
+      'Monitor global corridors, carrier reliability, delay exceptions, and warehouse capacity utilization in real time.',
+    row: 1,
+  },
+  {
+    id: 'ecommerce-retail',
+    industry: 'Retail & E-Commerce',
+    platformName: 'Looker',
+    enquiryValue: 'Looker Consulting',
+    dashboardTitle: 'Retail Funnel, Margin & Cohorts',
+    imageUrl: '/src/assets/images/bi_ecommerce_dashboard_1798289178525.jpg',
+    imageAlt:
+      'E-Commerce & Retail Analytics Looker dashboard screenshot displaying GMV, conversion rate, shopping funnel, revenue vs gross margin trend, category margin breakdown, and customer retention cohort matrix.',
+    keyMetrics: ['GMV', 'Conversion Rate', 'Avg Order Value', 'Retention Cohorts'],
+    description:
+      'Connect browsing drop-offs, SKU profitability, return rates, and repeat-buyer retention into one governed LookML view.',
+    row: 1,
+  },
+  {
+    id: 'enterprise-ops-pbi',
+    industry: 'Operations',
+    platformName: 'Power BI',
+    enquiryValue: 'Power BI Consulting',
+    dashboardTitle: 'Executive Ops & Site Performance',
+    imageUrl: '/src/assets/images/bi_powerbi_dashboard_1797954564636.jpg',
+    imageAlt:
+      'Power BI Executive Operations Dashboard screenshot showing KPI summary strip, sales trend and forecast chart, global site performance bars, donut breakdown, and site table.',
+    keyMetrics: ['Margin Variance', 'SLA Compliance', 'Site Utilization', 'Forecast'],
+    description:
+      'Multi-site leadership scorecard unifying P&L variance, SLA attainment, and automated Microsoft 365 distribution.',
+    row: 1,
+  },
+  {
+    id: 'regional-tableau',
+    industry: 'Multi-Market',
+    platformName: 'Tableau',
+    enquiryValue: 'Tableau Consulting',
+    dashboardTitle: 'Regional Heatmap & Segment Explorer',
+    imageUrl: '/src/assets/images/bi_tableau_dashboard_1797954561833.jpg',
+    imageAlt:
+      'Tableau Executive Performance Overview dashboard screenshot featuring filter sidebar, multi-series area trend, global regional bubble map, performance heatmap matrix, and stacked segment bar chart.',
+    keyMetrics: ['Gross Margin', 'Regional Mix', 'Segment Heatmaps', 'Target %'],
+    description:
+      'Interactive MBR/QBR exploration across geographies, customer segments, and product lines with instant drill-downs.',
+    row: 1,
+  },
+  {
+    id: 'bfsi-risk',
+    industry: 'BFSI',
+    platformName: 'Power BI',
+    enquiryValue: 'Power BI Consulting',
+    dashboardTitle: 'Banking Risk, AUM & Revenue Waterfall',
+    imageUrl: '/src/assets/images/bi_bfsi_dashboard_1798289178568.jpg',
+    imageAlt:
+      'Banking & Financial Services Power BI dashboard screenshot showing portfolio AUM, net interest margin, NPA delinquency, revenue waterfall chart, loan risk tier donut, branch performance, and credit approval TAT.',
+    keyMetrics: ['Portfolio AUM', 'NIM %', 'NPA Delinquency', 'Loan Approval TAT'],
+    description:
+      'Executive visibility across loan risk tiers, quarterly profit bridges, branch contribution, and regulatory turnaround SLAs.',
+    row: 2,
+  },
+  {
+    id: 'manufacturing-oee',
+    industry: 'Manufacturing',
+    platformName: 'Tableau',
+    enquiryValue: 'Tableau Consulting',
+    dashboardTitle: 'Plant OEE & Downtime Root-Cause',
+    imageUrl: '/src/assets/images/bi_manufacturing_dashboard_1798289178629.jpg',
+    imageAlt:
+      'Manufacturing & Plant OEE Tableau dashboard screenshot featuring plant OEE, availability, first-pass yield, downtime Pareto chart, production line comparison, shift throughput, and plant defect heatmap.',
+    keyMetrics: ['Plant OEE', 'First-Pass Yield', 'Downtime Pareto', 'Defect Rate'],
+    description:
+      'Pinpoint unplanned downtime drivers, compare production lines, and monitor quality defects across global manufacturing sites.',
+    row: 2,
+  },
+  {
+    id: 'hr-workforce',
+    industry: 'HR & Talent',
+    platformName: 'Looker',
+    enquiryValue: 'Looker Consulting',
+    dashboardTitle: 'Workforce, Attrition & Hiring Analytics',
+    imageUrl: '/src/assets/images/bi_hr_dashboard_1798289175018.jpg',
+    imageAlt:
+      'HR & Workforce Talent Analytics Looker dashboard screenshot showing active headcount, voluntary attrition, time-to-fill, utilization rate, recruiting funnel, absenteeism heatmap, and cost-per-hire chart.',
+    keyMetrics: ['Active HC', 'Attrition %', 'Time-to-Fill', 'Absenteeism'],
+    description:
+      'Align talent acquisition funnels, shrinkage heatmaps, training compliance, and retention trends for workforce planning.',
+    row: 2,
+  },
+  {
+    id: 'saas-looker',
+    industry: 'SaaS & Product',
+    platformName: 'Looker',
+    enquiryValue: 'Looker Consulting',
+    dashboardTitle: 'SaaS Conversion, Cohort & Margin',
+    imageUrl: '/src/assets/images/bi_looker_dashboard_1797954565507.jpg',
+    imageAlt:
+      'Google Cloud Looker Executive Performance Dashboard screenshot showing KPI tiles with sparklines, sales conversion funnel, dual-axis revenue and margin trend, retention cohort bars, and product performance table.',
+    keyMetrics: ['Total Revenue', 'Funnel Drop-Off', 'CAC', '12-Mo Retention'],
+    description:
+      'Governed cloud-native unit economics dashboard built on BigQuery or Snowflake with reusable LookML definitions.',
+    row: 2,
+  },
+  {
+    id: 'delivery-qa-ops',
+    industry: 'BPO & AI Ops',
+    platformName: 'Multi-Platform',
+    enquiryValue: 'Multi-Platform BI Advisory',
+    dashboardTitle: 'SLA Compliance & Quality Calibration',
+    imageUrl: '/src/assets/images/bi_operations_qa_dashboard_1797955289697.jpg',
+    imageAlt:
+      'Enterprise Operations SLA & Quality Calibration BI Dashboard screenshot showing throughput and accuracy KPI tiles, monthly SLA compliance chart, delivery center efficiency bars, shift-wise quality calibration heatmap, and SLA metrics table.',
+    keyMetrics: ['Throughput/hr', 'QA Accuracy', 'Utilization %', 'Avg Handle Time'],
+    description:
+      'Command center for multi-site annotation and delivery teams tracking shift drift, queue SLA, and calibration health.',
+    row: 2,
+  },
+];

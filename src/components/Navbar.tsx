@@ -1,29 +1,28 @@
 import { Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import type { ConsultingPracticeTab } from './GlobalDataOpsConsultingPage';
 
 interface NavbarProps {
   firstName: string;
   lastName: string;
-  activePage: 'home' | 'blogs' | 'bi';
+  activePage: 'home' | 'consulting' | 'blogs' | 'legal';
+  activePractice: ConsultingPracticeTab;
   onNavigateHome: (sectionId?: string) => void;
+  onOpenConsulting: (tab?: ConsultingPracticeTab) => void;
   onOpenBlogs: () => void;
-  onOpenBI: () => void;
 }
 
-const SECTION_LINKS = [
-  { label: 'About', sectionId: 'about', href: '#about' },
-  { label: 'Experience', sectionId: 'experience', href: '#experience' },
-  { label: 'AI Data Consulting', sectionId: 'consulting', href: '#consulting' },
-  { label: 'Career Mentorship', sectionId: 'services', href: '#services' },
-];
+const AI_TOPMATE_BOOKING_URL = 'https://topmate.io/babloo_jaiswal/2478165';
+const BI_TOPMATE_BOOKING_URL = 'https://topmate.io/babloo_jaiswal/2478089';
 
 export function Navbar({
   firstName,
   lastName,
   activePage,
+  activePractice,
   onNavigateHome,
+  onOpenConsulting,
   onOpenBlogs,
-  onOpenBI,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -34,6 +33,51 @@ export function Navbar({
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  const navLinkClass = (isActive: boolean) =>
+    `relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:bg-red-500 after:transition-all after:duration-200 ${
+      isActive
+        ? 'text-white after:w-full'
+        : 'text-slate-300 hover:text-white after:w-0 hover:after:w-full'
+    }`;
+
+  const renderBookButton = (mobile = false) => {
+    const baseClass = mobile
+      ? 'mt-3 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-500'
+      : 'inline-flex min-h-[40px] items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-red-500';
+
+    if (activePage === 'consulting') {
+      const bookingUrl =
+        activePractice === 'bi' ? BI_TOPMATE_BOOKING_URL : AI_TOPMATE_BOOKING_URL;
+      return (
+        <a
+          href={bookingUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={mobile ? () => setMobileOpen(false) : undefined}
+          className={baseClass}
+        >
+          Book a Session
+        </a>
+      );
+    }
+
+    return (
+      <a
+        href="#services"
+        onClick={(e) => {
+          if (mobile) setMobileOpen(false);
+          if (activePage !== 'home') {
+            e.preventDefault();
+            onNavigateHome('services');
+          }
+        }}
+        className={baseClass}
+      >
+        Book a Session
+      </a>
+    );
+  };
 
   return (
     <header
@@ -57,41 +101,60 @@ export function Navbar({
           <span className="text-red-500">{lastName}</span>.
         </a>
 
-        {/* Zone 2: Clean single-line navigation links (uniform color on Home) */}
+        {/* Zone 2: Clean single-line navigation links (unified Consulting link) */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-5 xl:gap-6 text-[13px] xl:text-sm font-medium text-slate-300"
+          className="hidden lg:flex items-center gap-5 xl:gap-7 text-[13px] xl:text-sm font-medium text-slate-300"
         >
-          {SECTION_LINKS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              onClick={(e) => {
-                if (activePage !== 'home') {
-                  e.preventDefault();
-                  onNavigateHome(item.sectionId);
-                }
-              }}
-              className="relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-white after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-red-500 after:transition-all after:duration-200 hover:after:w-full"
-            >
-              {item.label}
-            </a>
-          ))}
+          <a
+            href="#about"
+            onClick={(e) => {
+              if (activePage !== 'home') {
+                e.preventDefault();
+                onNavigateHome('about');
+              }
+            }}
+            className={navLinkClass(false)}
+          >
+            About
+          </a>
 
           <a
-            href="#/business-intelligence"
+            href="#experience"
+            onClick={(e) => {
+              if (activePage !== 'home') {
+                e.preventDefault();
+                onNavigateHome('experience');
+              }
+            }}
+            className={navLinkClass(false)}
+          >
+            Experience
+          </a>
+
+          <a
+            href="#/consulting"
             onClick={(e) => {
               e.preventDefault();
-              onOpenBI();
+              onOpenConsulting();
             }}
-            aria-current={activePage === 'bi' ? 'page' : undefined}
-            className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:bg-red-500 after:transition-all after:duration-200 ${
-              activePage === 'bi'
-                ? 'text-white after:w-full'
-                : 'text-slate-300 hover:text-white after:w-0 hover:after:w-full'
-            }`}
+            aria-current={activePage === 'consulting' ? 'page' : undefined}
+            className={navLinkClass(activePage === 'consulting')}
           >
-            Business Intelligence Consulting
+            Global DataOps &amp; Delivery Consulting
+          </a>
+
+          <a
+            href="#services"
+            onClick={(e) => {
+              if (activePage !== 'home') {
+                e.preventDefault();
+                onNavigateHome('services');
+              }
+            }}
+            className={navLinkClass(false)}
+          >
+            Career Mentorship
           </a>
 
           <a
@@ -101,42 +164,14 @@ export function Navbar({
               onOpenBlogs();
             }}
             aria-current={activePage === 'blogs' ? 'page' : undefined}
-            className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:bg-red-500 after:transition-all after:duration-200 ${
-              activePage === 'blogs'
-                ? 'text-white after:w-full'
-                : 'text-slate-300 hover:text-white after:w-0 hover:after:w-full'
-            }`}
+            className={navLinkClass(activePage === 'blogs')}
           >
             Blogs
           </a>
         </nav>
 
         {/* Zone 3: Single Primary Action */}
-        <div className="hidden lg:flex items-center shrink-0">
-          {activePage === 'bi' ? (
-            <a
-              href="https://topmate.io/babloo_jaiswal/2478089"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-red-500"
-            >
-              Book a Session
-            </a>
-          ) : (
-            <a
-              href="#services"
-              onClick={(e) => {
-                if (activePage !== 'home') {
-                  e.preventDefault();
-                  onNavigateHome('services');
-                }
-              }}
-              className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-red-500"
-            >
-              Book a Session
-            </a>
-          )}
-        </div>
+        <div className="hidden lg:flex items-center shrink-0">{renderBookButton(false)}</div>
 
         {/* Mobile / Tablet menu toggle */}
         <button
@@ -154,37 +189,58 @@ export function Navbar({
       {mobileOpen && (
         <div className="border-t border-white/10 bg-[#0A0A0C] px-6 py-4 lg:hidden">
           <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
-            {SECTION_LINKS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={(e) => {
-                  setMobileOpen(false);
-                  if (activePage !== 'home') {
-                    e.preventDefault();
-                    onNavigateHome(item.sectionId);
-                  }
-                }}
-                className="flex min-h-[44px] items-center text-base font-medium text-slate-200 hover:text-red-400"
-              >
-                {item.label}
-              </a>
-            ))}
             <a
-              href="#/business-intelligence"
+              href="#about"
+              onClick={(e) => {
+                setMobileOpen(false);
+                if (activePage !== 'home') {
+                  e.preventDefault();
+                  onNavigateHome('about');
+                }
+              }}
+              className="flex min-h-[44px] items-center text-base font-medium text-slate-200 hover:text-red-400"
+            >
+              About
+            </a>
+            <a
+              href="#experience"
+              onClick={(e) => {
+                setMobileOpen(false);
+                if (activePage !== 'home') {
+                  e.preventDefault();
+                  onNavigateHome('experience');
+                }
+              }}
+              className="flex min-h-[44px] items-center text-base font-medium text-slate-200 hover:text-red-400"
+            >
+              Experience
+            </a>
+            <a
+              href="#/consulting"
               onClick={(e) => {
                 e.preventDefault();
                 setMobileOpen(false);
-                onOpenBI();
+                onOpenConsulting();
               }}
-              aria-current={activePage === 'bi' ? 'page' : undefined}
+              aria-current={activePage === 'consulting' ? 'page' : undefined}
               className={`flex min-h-[44px] items-center text-base font-medium ${
-                activePage === 'bi'
-                  ? 'text-red-400'
-                  : 'text-slate-200 hover:text-red-400'
+                activePage === 'consulting' ? 'text-red-400' : 'text-slate-200 hover:text-red-400'
               }`}
             >
-              Business Intelligence Consulting
+              Global DataOps &amp; Delivery Consulting
+            </a>
+            <a
+              href="#services"
+              onClick={(e) => {
+                setMobileOpen(false);
+                if (activePage !== 'home') {
+                  e.preventDefault();
+                  onNavigateHome('services');
+                }
+              }}
+              className="flex min-h-[44px] items-center text-base font-medium text-slate-200 hover:text-red-400"
+            >
+              Career Mentorship
             </a>
             <a
               href="#/blogs"
@@ -195,38 +251,12 @@ export function Navbar({
               }}
               aria-current={activePage === 'blogs' ? 'page' : undefined}
               className={`flex min-h-[44px] items-center text-base font-medium ${
-                activePage === 'blogs'
-                  ? 'text-red-400'
-                  : 'text-slate-200 hover:text-red-400'
+                activePage === 'blogs' ? 'text-red-400' : 'text-slate-200 hover:text-red-400'
               }`}
             >
               Blogs
             </a>
-            {activePage === 'bi' ? (
-              <a
-                href="https://topmate.io/babloo_jaiswal/2478089"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setMobileOpen(false)}
-                className="mt-3 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-500"
-              >
-                Book a Session
-              </a>
-            ) : (
-              <a
-                href="#services"
-                onClick={(e) => {
-                  setMobileOpen(false);
-                  if (activePage !== 'home') {
-                    e.preventDefault();
-                    onNavigateHome('services');
-                  }
-                }}
-                className="mt-3 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-500"
-              >
-                Book a Session
-              </a>
-            )}
+            {renderBookButton(true)}
           </nav>
         </div>
       )}
