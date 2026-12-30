@@ -79,7 +79,7 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#/consulting"
+                  href="/consulting"
                   onClick={(e) => {
                     e.preventDefault();
                     onOpenConsulting();
@@ -96,7 +96,7 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#/blogs"
+                  href="/blogs"
                   onClick={(e) => {
                     e.preventDefault();
                     onOpenBlogs();
@@ -199,7 +199,7 @@ export function Footer({
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <a
-                  href="#/terms"
+                  href="/terms"
                   onClick={openLegal('terms')}
                   className="transition-colors hover:text-white"
                 >
@@ -208,7 +208,7 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#/privacy"
+                  href="/privacy"
                   onClick={openLegal('privacy')}
                   className="transition-colors hover:text-white"
                 >
@@ -217,7 +217,7 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#/refund"
+                  href="/refund"
                   onClick={openLegal('refund')}
                   className="transition-colors hover:text-white"
                 >
@@ -226,7 +226,7 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#/disclaimer"
+                  href="/disclaimer"
                   onClick={openLegal('disclaimer')}
                   className="transition-colors hover:text-white"
                 >
@@ -235,7 +235,7 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#/cookies"
+                  href="/cookies"
                   onClick={openLegal('cookies')}
                   className="transition-colors hover:text-white"
                 >

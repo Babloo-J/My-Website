@@ -66,8 +66,66 @@ async function startServer() {
 
   if (isProd && fs.existsSync(distIndex)) {
     app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      res.sendFile(distIndex);
+    app.get('*', (req, res) => {
+      const reqPath = (req.path || '/').toLowerCase();
+      const isConsultingRoute =
+        reqPath.startsWith('/consulting') ||
+        reqPath.startsWith('/ai-data-consulting') ||
+        reqPath.startsWith('/business-intelligence');
+
+      if (!isConsultingRoute) {
+        return res.sendFile(distIndex);
+      }
+
+      try {
+        let html = fs.readFileSync(distIndex, 'utf8');
+        const isBiRoute =
+          reqPath.includes('business-intelligence') || reqPath.endsWith('/bi');
+        const title = isBiRoute
+          ? 'Business Intelligence Consulting — Global DataOps & Delivery Consulting'
+          : 'Global DataOps & Delivery Consulting — Babloo Jaiswal';
+        const description =
+          'AI Data Labeling, 2D/3D/4D Computer Vision, 3D HD Mapping, HITL workflows, and Power BI, Tableau & Looker consulting under one practice.';
+        const bannerPath =
+          '/assets/aistudio/Gemini_Generated_Image_b9f967fa6c157025_be50b585.png';
+        const origin = `${req.protocol}://${req.get('host')}`;
+        const absoluteBanner = `${origin}${bannerPath}`;
+
+        html = html
+          .replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`)
+          .replace(
+            /(<meta\s+name="description"\s+content=")[^"]*(")/i,
+            `$1${description}$2`
+          )
+          .replace(
+            /(<meta\s+property="og:title"\s+content=")[^"]*(")/i,
+            `$1${title}$2`
+          )
+          .replace(
+            /(<meta\s+property="og:description"\s+content=")[^"]*(")/i,
+            `$1${description}$2`
+          )
+          .replace(
+            /(<meta\s+property="og:image"\s+content=")[^"]*(")/i,
+            `$1${absoluteBanner}$2`
+          )
+          .replace(
+            /(<meta\s+name="twitter:title"\s+content=")[^"]*(")/i,
+            `$1${title}$2`
+          )
+          .replace(
+            /(<meta\s+name="twitter:description"\s+content=")[^"]*(")/i,
+            `$1${description}$2`
+          )
+          .replace(
+            /(<meta\s+name="twitter:image"\s+content=")[^"]*(")/i,
+            `$1${absoluteBanner}$2`
+          );
+
+        return res.type('html').send(html);
+      } catch {
+        return res.sendFile(distIndex);
+      }
     });
   } else {
     const { createServer: createViteServer } = await import('vite');

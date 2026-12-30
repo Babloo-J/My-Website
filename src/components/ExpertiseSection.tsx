@@ -29,7 +29,7 @@ export function ExpertiseSection({ groups, onOpenConsulting }: ExpertiseSectionP
           </div>
 
           <a
-            href="#/consulting"
+            href="/consulting"
             onClick={(e) => {
               e.preventDefault();
               onOpenConsulting();

@@ -133,7 +133,7 @@ export function Navbar({
           </a>
 
           <a
-            href="#/consulting"
+            href="/consulting"
             onClick={(e) => {
               e.preventDefault();
               onOpenConsulting();
@@ -158,7 +158,7 @@ export function Navbar({
           </a>
 
           <a
-            href="#/blogs"
+            href="/blogs"
             onClick={(e) => {
               e.preventDefault();
               onOpenBlogs();
@@ -216,7 +216,7 @@ export function Navbar({
               Experience
             </a>
             <a
-              href="#/consulting"
+              href="/consulting"
               onClick={(e) => {
                 e.preventDefault();
                 setMobileOpen(false);
@@ -243,7 +243,7 @@ export function Navbar({
               Career Mentorship
             </a>
             <a
-              href="#/blogs"
+              href="/blogs"
               onClick={(e) => {
                 e.preventDefault();
                 setMobileOpen(false);

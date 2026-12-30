@@ -39,63 +39,143 @@ import {
 
 type ActivePage = 'home' | 'consulting' | 'blogs' | 'legal';
 
-const LEGAL_HASH_MAP: Record<string, LegalTabId> = {
-  '#/terms': 'terms',
-  '#/privacy': 'privacy',
-  '#/refund': 'refund',
-  '#/cancellation': 'refund',
-  '#/disclaimer': 'disclaimer',
-  '#/cookies': 'cookies',
+const LEGAL_PATHS: Record<string, LegalTabId> = {
+  '/terms': 'terms',
+  '/privacy': 'privacy',
+  '/refund': 'refund',
+  '/cancellation': 'refund',
+  '/disclaimer': 'disclaimer',
+  '/cookies': 'cookies',
 };
 
-const PAGE_TITLES: Record<ActivePage, string> = {
-  home: 'Babloo Jaiswal — Global DataOps, BI & Career Advisory',
-  consulting: 'Global DataOps & Delivery Consulting — Babloo Jaiswal',
-  blogs: 'Blogs & Human In The Loop — Babloo Jaiswal',
-  legal: 'Policies & Legal — Babloo Jaiswal',
+const PAGE_META: Record<
+  ActivePage,
+  { title: string; description: string; image: string }
+> = {
+  home: {
+    title: 'Babloo Jaiswal — Global DataOps, BI & Career Advisory',
+    description:
+      'Scale AI data labeling, 3D HD mapping, Power BI, Tableau & Looker dashboards, or book 1:1 career mentorship with 20+ year operations leader Babloo Jaiswal.',
+    image: '/src/assets/images/hero_linkedin_banner_1795956209049.jpg',
+  },
+  consulting: {
+    title: 'Global DataOps & Delivery Consulting — Babloo Jaiswal',
+    description:
+      'AI Data Labeling, 2D/3D/4D Computer Vision, 3D HD Mapping, HITL workflows, and Power BI, Tableau & Looker consulting under one practice.',
+    image: '/assets/aistudio/Gemini_Generated_Image_b9f967fa6c157025_be50b585.png',
+  },
+  blogs: {
+    title: 'Blogs & Human In The Loop — Babloo Jaiswal',
+    description:
+      'Read all 10 published editions of Human In The Loop and LinkedIn field notes on AI data operations, 3D HD mapping, and leadership.',
+    image: '/src/assets/images/hero_linkedin_banner_1795956209049.jpg',
+  },
+  legal: {
+    title: 'Policies & Legal — Babloo Jaiswal',
+    description:
+      'Terms and Conditions, Privacy Policy, Cancellation & Refund Policy, Disclaimer, and Cookie & Local Storage Notice.',
+    image: '/src/assets/images/hero_linkedin_banner_1795956209049.jpg',
+  },
 };
 
-function getLegalTabFromHash(hash: string): LegalTabId | null {
-  for (const [prefix, tab] of Object.entries(LEGAL_HASH_MAP)) {
-    if (hash.startsWith(prefix)) return tab;
-  }
+function normalizePath(pathname: string): string {
+  const trimmed = pathname.replace(/\/+$/, '');
+  return trimmed || '/';
+}
+
+function getLegalTabFromLocation(pathname: string, hash: string): LegalTabId | null {
+  const path = normalizePath(pathname);
+  if (LEGAL_PATHS[path]) return LEGAL_PATHS[path];
+
+  const hashPath = hash.startsWith('#/') ? normalizePath(hash.slice(1)) : '';
+  if (hashPath && LEGAL_PATHS[hashPath]) return LEGAL_PATHS[hashPath];
   return null;
 }
 
-function getConsultingTabFromHash(hash: string): ConsultingPracticeTab | null {
-  if (hash.startsWith('#/business-intelligence')) return 'bi';
-  if (hash.startsWith('#/ai-data-consulting')) return 'ai';
-  if (hash.startsWith('#/consulting')) return 'ai';
-  return null;
+function getConsultingTabFromLocation(
+  pathname: string,
+  hash: string
+): ConsultingPracticeTab | null {
+  const path = normalizePath(pathname);
+  const hashPath = hash.startsWith('#/') ? normalizePath(hash.slice(1)) : '';
+
+  const check = (candidate: string): ConsultingPracticeTab | null => {
+    if (
+      candidate === '/business-intelligence' ||
+      candidate === '/consulting/business-intelligence' ||
+      candidate === '/consulting/bi'
+    ) {
+      return 'bi';
+    }
+    if (
+      candidate === '/consulting' ||
+      candidate === '/consulting/ai-data' ||
+      candidate === '/consulting/ai' ||
+      candidate === '/ai-data-consulting'
+    ) {
+      return 'ai';
+    }
+    return null;
+  };
+
+  return check(path) || check(hashPath);
 }
 
-function getPageFromHash(): ActivePage {
-  const hash = window.location.hash;
-  if (hash.startsWith('#/blogs') || hash.startsWith('#/newsletter')) {
+function getPageFromLocation(pathname: string, hash: string): ActivePage {
+  const path = normalizePath(pathname);
+  const hashPath = hash.startsWith('#/') ? normalizePath(hash.slice(1)) : '';
+
+  if (
+    path === '/blogs' ||
+    path === '/newsletter' ||
+    hashPath === '/blogs' ||
+    hashPath === '/newsletter'
+  ) {
     return 'blogs';
   }
-  if (getConsultingTabFromHash(hash)) return 'consulting';
-  if (getLegalTabFromHash(hash)) return 'legal';
+  if (getConsultingTabFromLocation(pathname, hash)) return 'consulting';
+  if (getLegalTabFromLocation(pathname, hash)) return 'legal';
   return 'home';
+}
+
+function setMetaTag(selector: string, attribute: 'name' | 'property', key: string, content: string) {
+  let tag = document.querySelector<HTMLMetaElement>(selector);
+  if (!tag) {
+    tag = document.createElement('meta');
+    tag.setAttribute(attribute, key);
+    document.head.appendChild(tag);
+  }
+  tag.content = content;
 }
 
 export default function App() {
   const [config, setConfig] = useState<SiteConfig>(() => loadSiteConfig());
-  const [activePage, setActivePage] = useState<ActivePage>(() => getPageFromHash());
+  const [activePage, setActivePage] = useState<ActivePage>(() =>
+    getPageFromLocation(window.location.pathname, window.location.hash)
+  );
   const [activePractice, setActivePractice] = useState<ConsultingPracticeTab>(
-    () => getConsultingTabFromHash(window.location.hash) || 'ai'
+    () =>
+      getConsultingTabFromLocation(window.location.pathname, window.location.hash) || 'ai'
   );
   const [activeLegalTab, setActiveLegalTab] = useState<LegalTabId>(
-    () => getLegalTabFromHash(window.location.hash) || 'terms'
+    () =>
+      getLegalTabFromLocation(window.location.pathname, window.location.hash) || 'terms'
   );
   const [selectedService, setSelectedService] = useState<TopmateService | null>(null);
   const [selectedPost, setSelectedPost] = useState<LinkedInBlogPost | null>(null);
   const [customizerOpen, setCustomizerOpen] = useState(false);
 
-  // Sync dynamic page title, canonical URL, and og:url for SEO
+  // Sync dynamic page title, canonical URL, OpenGraph, and Twitter metadata
   useEffect(() => {
-    document.title = PAGE_TITLES[activePage];
+    const meta = PAGE_META[activePage];
+    const title =
+      activePage === 'consulting' && activePractice === 'bi'
+        ? 'Business Intelligence Consulting — Global DataOps & Delivery Consulting'
+        : meta.title;
     const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+    const absoluteImage = `${window.location.origin}${meta.image}`;
+
+    document.title = title;
 
     let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonicalLink) {
@@ -105,40 +185,55 @@ export default function App() {
     }
     canonicalLink.href = canonicalUrl;
 
-    let ogUrlMeta = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
-    if (!ogUrlMeta) {
-      ogUrlMeta = document.createElement('meta');
-      ogUrlMeta.setAttribute('property', 'og:url');
-      document.head.appendChild(ogUrlMeta);
-    }
-    ogUrlMeta.content = canonicalUrl;
-  }, [activePage]);
+    setMetaTag('meta[name="description"]', 'name', 'description', meta.description);
+    setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+    setMetaTag('meta[property="og:title"]', 'property', 'og:title', title);
+    setMetaTag('meta[property="og:description"]', 'property', 'og:description', meta.description);
+    setMetaTag('meta[property="og:image"]', 'property', 'og:image', absoluteImage);
+    setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', title);
+    setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', meta.description);
+    setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', absoluteImage);
+  }, [activePage, activePractice]);
 
   useEffect(() => {
-    const handleHashChange = () => {
-      const next = getPageFromHash();
+    const syncFromUrl = () => {
+      const next = getPageFromLocation(window.location.pathname, window.location.hash);
       setActivePage(next);
-      const practiceTab = getConsultingTabFromHash(window.location.hash);
+
+      const practiceTab = getConsultingTabFromLocation(
+        window.location.pathname,
+        window.location.hash
+      );
       if (practiceTab) {
         setActivePractice(practiceTab);
       }
-      const legalTab = getLegalTabFromHash(window.location.hash);
+
+      const legalTab = getLegalTabFromLocation(
+        window.location.pathname,
+        window.location.hash
+      );
       if (legalTab) {
         setActiveLegalTab(legalTab);
       }
+
       if (next !== 'home') {
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
     };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+
+    window.addEventListener('popstate', syncFromUrl);
+    window.addEventListener('hashchange', syncFromUrl);
+    return () => {
+      window.removeEventListener('popstate', syncFromUrl);
+      window.removeEventListener('hashchange', syncFromUrl);
+    };
   }, []);
 
   const handleOpenConsulting = useCallback((tab: ConsultingPracticeTab = 'ai') => {
-    const targetHash =
-      tab === 'bi' ? '#/business-intelligence' : '#/consulting';
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
+    const targetPath =
+      tab === 'bi' ? '/consulting/business-intelligence' : '/consulting';
+    if (window.location.pathname !== targetPath || window.location.hash) {
+      window.history.pushState(null, '', targetPath);
     }
     setActivePractice(tab);
     setActivePage('consulting');
@@ -146,17 +241,17 @@ export default function App() {
   }, []);
 
   const handleOpenBlogs = useCallback(() => {
-    if (window.location.hash !== '#/blogs') {
-      window.location.hash = '#/blogs';
+    if (window.location.pathname !== '/blogs' || window.location.hash) {
+      window.history.pushState(null, '', '/blogs');
     }
     setActivePage('blogs');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const handleOpenLegal = useCallback((tab: LegalTabId) => {
-    const targetHash = `#/${tab}`;
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
+    const targetPath = `/${tab}`;
+    if (window.location.pathname !== targetPath || window.location.hash) {
+      window.history.pushState(null, '', targetPath);
     }
     setActiveLegalTab(tab);
     setActivePage('legal');
@@ -166,14 +261,14 @@ export default function App() {
   const handleNavigateHome = useCallback((sectionId?: string) => {
     setActivePage('home');
     if (sectionId && sectionId !== 'top') {
-      window.history.replaceState(null, '', `#${sectionId}`);
+      window.history.pushState(null, '', `/#${sectionId}`);
       requestAnimationFrame(() => {
         setTimeout(() => {
           document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
         }, 40);
       });
     } else {
-      window.history.replaceState(null, '', '#top');
+      window.history.pushState(null, '', '/');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
@@ -217,9 +312,9 @@ export default function App() {
             topmateUrl={config.topmateUrl}
             onSelectPractice={(tab) => {
               setActivePractice(tab);
-              const targetHash =
-                tab === 'bi' ? '#/business-intelligence' : '#/ai-data-consulting';
-              window.history.replaceState(null, '', targetHash);
+              const targetPath =
+                tab === 'bi' ? '/consulting/business-intelligence' : '/consulting/ai-data';
+              window.history.replaceState(null, '', targetPath);
             }}
             onBackHome={() => handleNavigateHome('top')}
           />
@@ -252,25 +347,33 @@ export default function App() {
             >
               <div className="mx-auto max-w-[1200px] px-6">
                 <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
-                  <div className="max-w-2xl">
-                    <p className="text-sm font-medium text-red-400">
-                      Unified Advisory &amp; Delivery Practice
-                    </p>
-                    <h2
-                      className="font-display text-balance mt-2 font-bold tracking-tight text-white"
-                      style={{ fontSize: 'clamp(1.75rem, 2.8vw, 2.4rem)', lineHeight: 1.15 }}
-                    >
-                      Global DataOps &amp; Delivery Consulting
-                    </h2>
-                    <p className="mt-2.5 text-base leading-relaxed text-slate-400">
-                      Explore both practices in one place—AI Data Labeling &amp; 3D HD Mapping
-                      alongside Power BI, Tableau &amp; Looker executive dashboard consulting.
-                    </p>
+                  <div className="flex max-w-2xl items-start gap-4">
+                    <img
+                      src="/assets/aistudio/Gemini_Generated_Image_ee0b1b78defeffbc_d3239357.png"
+                      alt="GDDC — Global DataOps & Delivery Consulting logo"
+                      referrerPolicy="no-referrer"
+                      className="h-14 w-14 shrink-0 rounded-xl border border-cyan-400/25 bg-[#081220] object-cover sm:h-16 sm:w-16"
+                    />
+                    <div>
+                      <p className="text-sm font-medium text-red-400">
+                        Unified Advisory &amp; Delivery Practice
+                      </p>
+                      <h2
+                        className="font-display text-balance mt-1.5 font-bold tracking-tight text-white"
+                        style={{ fontSize: 'clamp(1.75rem, 2.8vw, 2.4rem)', lineHeight: 1.15 }}
+                      >
+                        Global DataOps &amp; Delivery Consulting
+                      </h2>
+                      <p className="mt-2.5 text-base leading-relaxed text-slate-400">
+                        Explore both practices in one place—AI Data Labeling &amp; 3D HD Mapping
+                        alongside Power BI, Tableau &amp; Looker executive dashboard consulting.
+                      </p>
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3">
                     <a
-                      href="#/consulting"
+                      href="/consulting"
                       onClick={(e) => {
                         e.preventDefault();
                         handleOpenConsulting('ai');
@@ -321,7 +424,7 @@ export default function App() {
                 </div>
 
                 <a
-                  href="#/blogs"
+                  href="/blogs"
                   onClick={(e) => {
                     e.preventDefault();
                     handleOpenBlogs();
